@@ -1,0 +1,41 @@
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+
+# Runtime state — regenerated on first request
+pet_state.json
+*.sock
+arduino-router.sock
+chat_state.json
+
+# Local dev environment (Claude Code, prior agent runs)
+.claude/settings.local.json
+.agents/
+
+# Secrets — never commit
+.env.*
+!.env.example
+
+# Editor
+.vscode/
+.idea/
+*.log
+
+# Tooling caches / artifacts
+.playwright-mcp/
+imgs/
+
+# Dev journal — local-only
+working_logs/
+
+# AI-generated planning docs — local-only
+CLAUDE.md
+PROJECT.md
+projectstructure.md
+
+# Theme generation backups — only the chosen variant (isoroom_xmas.png) is
+# tracked. tools/gen_xmas_room.js can regenerate any time.
+public/assets/isoroom_xmas_[0-9]*.png
+

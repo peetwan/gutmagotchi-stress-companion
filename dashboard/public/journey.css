@@ -1,0 +1,320 @@
+/* journey.css — cozy "My Journey" view, reuses style.css palette.
+   Visual rule: stays warm cream/orange, never clinical blue/gray.        */
+
+.journey-body { padding: 22px 16px 32px; }
+
+.journey {
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* ─── Header ────────────────────────────────────────────────────────────── */
+.j-head {
+    background: var(--card);
+    border: 3px solid #fff;
+    border-radius: 24px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow:
+        0 16px 40px -16px var(--shadow),
+        inset 0 2px 0 rgba(255,255,255,.9),
+        inset 0 -3px 0 rgba(120,80,40,.06);
+}
+.j-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.j-mochi {
+    font-size: 1.8rem;
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: #ffe6cf;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 -3px 0 rgba(120,80,40,.08);
+    flex-shrink: 0;
+}
+.j-name {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--ink);
+    line-height: 1;
+}
+.j-sub {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 4px;
+}
+.j-tools { display: flex; align-items: center; gap: 8px; }
+.j-range {
+    border: 1.5px solid var(--line);
+    background: #fff7ed;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--ink);
+    cursor: pointer;
+}
+.j-back {
+    text-decoration: none;
+    color: var(--accent-deep);
+    background: #fff7ed;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    box-shadow: 0 3px 0 rgba(155,124,95,.18);
+    transition: transform .08s;
+}
+.j-back:hover  { filter: brightness(1.05); }
+.j-back:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(155,124,95,.18); }
+.j-back-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ─── Mochi's reflection bubble ─────────────────────────────────────────── */
+.j-mochi-say {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe3d0 100%);
+    padding: 16px 20px;
+}
+.j-bubble {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.j-bubble-ico {
+    font-size: 1.8rem;
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.7);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.j-bubble-text {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+    line-height: 1.4;
+}
+
+/* ─── KPI grid (cozy pastel cards) ──────────────────────────────────────── */
+.j-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+.kpi-card {
+    border-radius: 18px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.7),
+        inset 0 -3px 0 rgba(120,80,40,.05);
+}
+.kpi-emoji { font-size: 1.4rem; line-height: 1; }
+.kpi-val {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--ink);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.kpi-label {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.kpi-orange { background: #ffe6cf; }
+.kpi-green  { background: #e1f4e8; }
+.kpi-pink   { background: #ffdfe7; }
+.kpi-purple { background: #e6e3ff; }
+.kpi-amber  { background: #fff3d0; }
+.kpi-blue   { background: #d6ecfa; }
+.kpi-cream  { background: #fff7ed; }
+
+/* ─── Section header inside card ────────────────────────────────────────── */
+.j-card-h { margin-bottom: 12px; }
+.j-card-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+}
+.j-card-sub {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    margin-top: 3px;
+}
+
+/* ─── Charts ────────────────────────────────────────────────────────────── */
+.j-cbox { position: relative; height: 220px; }
+
+/* ─── Tables (cozy, not clinical) ───────────────────────────────────────── */
+.tbl-wrap { overflow-x: auto; }
+.j-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+.j-tbl th {
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px dashed var(--line);
+}
+.j-tbl td {
+    padding: 10px;
+    border-bottom: 1px dashed var(--line);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+.j-tbl tr:hover td { background: #fff7ed; }
+.j-tbl td.empty {
+    text-align: center;
+    color: var(--ink-soft);
+    padding: 18px 0;
+    font-size: 0.86rem;
+    opacity: .75;
+}
+
+.trigger-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.trigger-missed_meal { background: #fff3d0; color: #b46a1e; }
+.trigger-high_stress { background: #ffe3d0; color: #c33744; }
+.trigger-late_night  { background: #e6e3ff; color: #6a4ec9; }
+.trigger-unknown     { background: rgba(155,124,95,.15); color: var(--ink-soft); }
+
+.delta-good { color: #2a8f5e; font-weight: 700; }
+.delta-bad  { color: #c33744; font-weight: 700; }
+
+/* ─── Add-note form ─────────────────────────────────────────────────────── */
+.j-add-note {
+    display: grid;
+    grid-template-columns: 130px 80px 1fr auto;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--line);
+}
+.j-add-note select,
+.j-add-note input {
+    border: 1.5px solid var(--line);
+    background: #fff7ed;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.84rem;
+    color: var(--ink);
+}
+.j-add-note button {
+    border: none;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 8px 18px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.84rem;
+    box-shadow: 0 3px 0 var(--accent-deep);
+    transition: transform .08s;
+}
+.j-add-note button:hover  { filter: brightness(1.05); }
+.j-add-note button:active { transform: translateY(2px); box-shadow: none; }
+
+/* ─── Share section (subtle, optional) ──────────────────────────────────── */
+.j-share { background: #fbeede; }
+.j-share-body {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.j-share-ico {
+    font-size: 1.6rem;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.7);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.j-share-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 0.94rem;
+}
+.j-share-sub {
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+    margin-top: 2px;
+}
+.j-share-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+.j-pill {
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    background: #fff7ed;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    box-shadow: 0 3px 0 rgba(155,124,95,.18);
+    transition: transform .08s;
+}
+.j-pill:hover  { filter: brightness(1.05); }
+.j-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(155,124,95,.18); }
+
+/* ─── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+    .j-kpis { grid-template-columns: repeat(2, 1fr); }
+    .j-head { flex-direction: column; align-items: stretch; gap: 12px; }
+    .j-tools { justify-content: space-between; }
+    .j-add-note { grid-template-columns: 1fr 1fr; }
+    .j-share-actions { margin-left: 0; width: 100%; }
+    .j-pill { flex: 1; }
+}
+
+/* ─── Print mode (PDF export for doctor handoff) ────────────────────────── */
+@media print {
+    .journey-body { padding: 0; background: #fff; }
+    .no-print { display: none !important; }
+    .card, .j-head, .kpi-card {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        break-inside: avoid;
+    }
+    .j-cbox { height: 200px; }
+    .j-mochi-say { background: #fff7ed !important; }
+}

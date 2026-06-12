@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffeede">
+    <title>Gutmagotchi · Tension Mirror</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/icon-16.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Gutmagotchi">
+    <meta name="application-name" content="Gutmagotchi">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="style.css?v=20260528v">
+</head>
+<body>
+    <div class="stage" data-tab="mochi">
+        <!-- ============================== DASHBOARD panel (LEFT on desktop) ============================== -->
+        <aside class="panel panel-dash">
+            <header class="board-head">
+                <div class="board-title">
+                    <span class="board-emoji">📊</span>
+                    <div>
+                        <div class="board-name">Tension Insights</div>
+                        <div class="board-sub">Gutmagotchi · multimodal passive sensing</div>
+                    </div>
+                </div>
+                <div class="board-link">
+                    <span class="board-link-dot" id="stressLinkDot"></span>
+                    <span id="stressLinkLabel">connecting…</span>
+                </div>
+            </header>
+
+            <section class="card stress-hero">
+                <div class="hero-main">
+                    <div class="hero-label">Physiological Tension</div>
+                    <div class="hero-val" id="stressIndex">—</div>
+                    <span class="hero-pill" id="stressState">—</span>
+                </div>
+                <div class="hero-aside">
+                    <div class="mini">
+                        <div class="mini-label">Anomaly</div>
+                        <div class="mini-val" id="anomalyVal">—</div>
+                    </div>
+                    <div class="mini">
+                        <div class="mini-label">Consensus</div>
+                        <div class="mini-val" id="consensusVal">—</div>
+                    </div>
+                    <div class="mini">
+                        <div class="mini-label">Flare</div>
+                        <div class="mini-val" id="flareVal">—</div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="range-row">
+                <span class="range-label">Window</span>
+                <div class="range" id="rangePicker">
+                    <button data-s="60">1m</button>
+                    <button data-s="300" class="active">5m</button>
+                    <button data-s="900">15m</button>
+                    <button data-s="3600">1h</button>
+                </div>
+            </div>
+
+            <!-- Today's summary — % time per state + best/worst hour + meals -->
+            <section class="card today-card">
+                <div class="card-label">
+                    Today
+                    <a href="/journey.html" class="card-link" title="Look back at the whole journey">📓 My Journey →</a>
+                    <span class="card-sub" id="todaySub">…</span>
+                </div>
+                <div class="today-bar" id="todayBar" title="Calm / Elevated / High split">
+                    <div class="tbar-fill tbar-calm" id="tbarCalm" style="width:0%"></div>
+                    <div class="tbar-fill tbar-elev" id="tbarElev" style="width:0%"></div>
+                    <div class="tbar-fill tbar-high" id="tbarHigh" style="width:0%"></div>
+                </div>
+                <div class="today-legend">
+                    <span class="tleg"><span class="tdot tdot-calm"></span><span id="tlegCalm">Calm 0%</span></span>
+                    <span class="tleg"><span class="tdot tdot-elev"></span><span id="tlegElev">Elev. 0%</span></span>
+                    <span class="tleg"><span class="tdot tdot-high"></span><span id="tlegHigh">High 0%</span></span>
+                </div>
+                <div class="today-stats">
+                    <div class="tstat"><span class="tlabel">Best hour</span><span class="tval" id="tBest">—</span></div>
+                    <div class="tstat"><span class="tlabel">Worst hour</span><span class="tval" id="tWorst">—</span></div>
+                    <div class="tstat"><span class="tlabel">Meals</span><span class="tval" id="tMeals">0</span></div>
+                </div>
+            </section>
+
+            <section class="card chart-card">
+                <div class="card-label">Tension over time</div>
+                <div class="chart-box"><canvas id="chStress"></canvas></div>
+            </section>
+
+            <section class="card chart-card">
+                <div class="card-label">Four active channels (z-scores)</div>
+                <div class="chart-box"><canvas id="chChannels"></canvas></div>
+            </section>
+
+            <section class="card">
+                <div class="card-label">Channel SNR · live</div>
+                <div class="snr-bars" id="snrBars"></div>
+            </section>
+
+            <!-- What Mochi sees — friendly readouts -->
+            <section class="card">
+                <div class="card-label">
+                    What Mochi sees
+                    <span class="card-sub">live from the sensors</span>
+                </div>
+                <div class="cues" id="cues">
+                    <div class="cue" id="cuePosture">
+                        <span class="cue-ico">🪑</span>
+                        <div class="cue-text">
+                            <div class="cue-title" id="cuePostureTitle">—</div>
+                            <div class="cue-sub" id="cuePostureSub">distance</div>
+                        </div>
+                    </div>
+                    <div class="cue" id="cueMotion">
+                        <span class="cue-ico">🧘</span>
+                        <div class="cue-text">
+                            <div class="cue-title" id="cueMotionTitle">—</div>
+                            <div class="cue-sub" id="cueMotionSub">movement</div>
+                        </div>
+                    </div>
+                    <div class="cue" id="cueBreath">
+                        <span class="cue-ico">🫁</span>
+                        <div class="cue-text">
+                            <div class="cue-title" id="cueBreathTitle">—</div>
+                            <div class="cue-sub" id="cueBreathSub">breathing</div>
+                        </div>
+                    </div>
+                    <div class="cue" id="cueVoice">
+                        <span class="cue-ico">🎤</span>
+                        <div class="cue-text">
+                            <div class="cue-title" id="cueVoiceTitle">—</div>
+                            <div class="cue-sub" id="cueVoiceSub">voice</div>
+                        </div>
+                    </div>
+                    <div class="cue" id="cueRoom">
+                        <span class="cue-ico">🌡️</span>
+                        <div class="cue-text">
+                            <div class="cue-title" id="cueRoomTitle">—</div>
+                            <div class="cue-sub" id="cueRoomSub">room</div>
+                        </div>
+                    </div>
+                    <div class="cue" id="cuePresence">
+                        <span class="cue-ico">👋</span>
+                        <div class="cue-text">
+                            <div class="cue-title" id="cuePresenceTitle">—</div>
+                            <div class="cue-sub" id="cuePresenceSub">presence</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-label">Activity · last 24h</div>
+                <div class="events" id="eventsList">
+                    <div class="ev-empty">ยังไม่มี activity วันนี้</div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- ============================== FOOD LOG panel — wellness-first redesign ============================== -->
+        <aside class="panel panel-log">
+            <header class="board-head">
+                <div class="board-title">
+                    <span class="board-emoji">🍱</span>
+                    <div>
+                        <div class="board-name">Food Log</div>
+                        <div class="board-sub">บันทึกมื้อง่ายๆ ช่วยให้ Mochi เข้าใจคุณ</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Hero — Mochi กินครั้งสุดท้าย + next-meal suggestion -->
+            <section class="last-meal-hero" id="lastMealHero">
+                <div class="lmh-ico" id="lmhIco">🍽️</div>
+                <div class="lmh-text">
+                    <div class="lmh-since" id="lmSince">ยังไม่ได้กินวันนี้</div>
+                    <div class="lmh-sub"   id="lmKind">แตะปุ่มข้างล่างเพื่อบันทึกมื้อแรกได้เลย</div>
+                    <div class="lmh-next"  id="lmhNext"></div>
+                </div>
+            </section>
+
+            <!-- Log a meal — clean 3 buttons (no clinical hints) -->
+            <section class="card meal-card">
+                <div class="card-label">บันทึกมื้อต่อไป</div>
+                <div class="meal-btns">
+                    <button class="meal-btn meal-snack" data-size="snack">
+                        <span class="meal-ico">🍪</span>
+                        <span class="meal-name">Snack</span>
+                    </button>
+                    <button class="meal-btn meal-light" data-size="light">
+                        <span class="meal-ico">🥗</span>
+                        <span class="meal-name">Light</span>
+                    </button>
+                    <button class="meal-btn meal-full" data-size="full">
+                        <span class="meal-ico">🍱</span>
+                        <span class="meal-name">Full</span>
+                    </button>
+                </div>
+                <div class="meal-status" id="mealStatus"></div>
+            </section>
+
+            <!-- Today's meals — dot timeline -->
+            <section class="card today-card">
+                <div class="today-head">
+                    <span class="today-title">วันนี้</span>
+                    <span class="today-count" id="todayCount">0 มื้อ</span>
+                </div>
+                <div class="meal-history" id="mealHistory">
+                    <div class="ev-empty">ยังไม่มีมื้ออาหารวันนี้</div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- ============================== MOCHI panel (RIGHT on desktop) — unchanged ============================== -->
+        <main class="panel panel-mochi device">
+            <header class="device-head">
+                <div class="pet-id">
+                    <span class="pet-emoji">🐱</span>
+                    <span class="pet-name" id="hudTitle">Mochi</span>
+                </div>
+                <!-- Streak chips — inline pills next to Mochi name, labels in tooltip -->
+                <section class="streaks" id="streakRow">
+                    <div class="streak streak-meals" id="streakMeals" data-kind="meals" title="วันกินครบ 3 มื้อติดต่อกัน">
+                        <span class="streak-ico">🍱</span>
+                        <span class="streak-num" id="streakMealsNum">0</span>
+                    </div>
+                    <div class="streak streak-breath" id="streakBreath" data-kind="breathing" title="วันฝึกหายใจติดต่อกัน">
+                        <span class="streak-ico">🫧</span>
+                        <span class="streak-num" id="streakBreathNum">0</span>
+                    </div>
+                    <div class="streak streak-calm" id="streakCalm" data-kind="calm" title="วันส่วนใหญ่อยู่ในโซน Calm">
+                        <span class="streak-ico">🌿</span>
+                        <span class="streak-num" id="streakCalmNum">0</span>
+                    </div>
+                </section>
+                <div class="head-right">
+                    <button class="visit-btn" id="visitBtn" type="button" title="Visit a friend">
+                        <span class="visit-ico">🏠</span>
+                        <span class="visit-label">Visit</span>
+                    </button>
+                    <div class="pet-level" id="hudLevel">Lv.1</div>
+                </div>
+            </header>
+
+            <!-- Visiting banner — shown only when looking at someone else's home -->
+            <div class="visit-banner" id="visitBanner" hidden>
+                <span class="vb-text">You're visiting <strong id="vbName">—</strong></span>
+                <button class="vb-back" id="vbBack" type="button">← Back to Mochi</button>
+            </div>
+
+            <section class="screen">
+                <div id="gameMount"></div>
+                <!-- Status pill doubles as Mochi's proactive speech surface (see mochi_speech.js) -->
+                <div class="status-pill" id="petStateBubble">Cozy &amp; calm 🍵</div>
+            </section>
+
+            <section class="wellness">
+                <div class="well-head">
+                    <span class="well-title" title="Multimodal passive sensing — face + distance + IMU. Personal baseline, no clinical diagnosis.">Wellness mirror</span>
+                    <span class="mood-chip" id="moodChip">😌 Calm</span>
+                    <span class="link-dot" id="linkDot" title="Tension sensor link">UNO&nbsp;Q</span>
+                </div>
+                <div class="well-stats">
+                    <div class="wstat" title="Facial tension proxy from camera">
+                        <span class="wlabel">Tension</span><span class="wval" id="wTension">–</span>
+                    </div>
+                    <div class="wstat" title="Tension zone (Calm / Elevated / High)">
+                        <span class="wlabel">Zone</span><span class="wval" id="wBlinkRate">–</span>
+                    </div>
+                    <div class="wstat" title="Distance-sensor posture proxy — leaning close / OK / far">
+                        <span class="wlabel">Posture</span><span class="wval" id="wPostureVal">–</span>
+                    </div>
+                    <div class="wstat" title="Breathing proxy from chest oscillation: zone + BPM. Heavy/irregular = tension arousal">
+                        <span class="wlabel">Breath</span><span class="wval" id="wBreath">–</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="xp-track" title="Experience">
+                <div class="xp-fill" id="xpFill"></div>
+            </div>
+
+            <section class="needs">
+                <div class="need" id="needEnergy" title="Energy ↑ when you stay Calm + low tension · ↓ when breath is Heavy or stress is High">
+                    <span class="need-ico">⚡</span>
+                    <div class="meter"><div class="meter-fill fill-energy" id="barEnergy"></div></div>
+                    <span class="need-val" id="valEnergy">100%</span>
+                </div>
+                <div class="need" id="needHunger" title="Mirrors your real hours_since_meal — Mochi gets hungry on your stomach's schedule">
+                    <span class="need-ico">🍗</span>
+                    <div class="meter"><div class="meter-fill fill-hunger" id="barHunger"></div></div>
+                    <span class="need-val" id="valHunger">0%</span>
+                </div>
+                <div class="need" id="needHappiness" title="Happiness ↑ when calm streak holds · ↓ on tense voice or sustained tension">
+                    <span class="need-ico">❤️</span>
+                    <div class="meter"><div class="meter-fill fill-happiness" id="barHappiness"></div></div>
+                    <span class="need-val" id="valHappiness">100%</span>
+                </div>
+                <div class="need" id="needFocus" title="Focus ↓ on high fidget, leaning close to screen, or eye-strain · ↑ when calm + stable posture">
+                    <span class="need-ico">🎯</span>
+                    <div class="meter"><div class="meter-fill fill-focus" id="barFocus"></div></div>
+                    <span class="need-val" id="valFocus">100%</span>
+                </div>
+            </section>
+
+            <!-- Collection chip + quick "clear room" button — Phase 5 -->
+            <div class="collection-row">
+                <button type="button" class="collection-chip" id="collectionChip" title="คอลเลกชันที่ปลดล็อก">
+                    <span class="cc-ico">🎁</span>
+                    <div class="cc-text">
+                        <span class="cc-title">Collection</span>
+                        <span class="cc-sub">ยังไม่ปลดล็อกอะไรเลย</span>
+                    </div>
+                    <span class="cc-count">0 / 9</span>
+                </button>
+                <button type="button" class="clear-room-btn" id="clearRoomBtn" title="นำของในห้องออกทั้งหมด">🧹</button>
+                <button type="button" class="clear-room-btn theme-btn" id="themeBtn" title="สลับธีมห้อง (Default ↔ Christmas) — generated by Nano Banana">🎄</button>
+            </div>
+
+
+            <section class="controls">
+                <button class="btn btn-feed" onclick="triggerAction('FEED')"><span class="btn-ico">🍖</span><span class="btn-label">Feed</span></button>
+                <button class="btn btn-play" onclick="triggerAction('PLAY')"><span class="btn-ico">🧶</span><span class="btn-label">Play</span></button>
+                <button class="btn btn-sleep" onclick="triggerAction('SLEEP')"><span class="btn-ico">🌙</span><span class="btn-label">Sleep</span></button>
+                <button class="btn btn-clean" onclick="triggerClean()"><span class="btn-ico">🧹</span><span class="btn-label">Clean</span><span class="badge" id="cleanBadge">!</span></button>
+            </section>
+
+            <!-- Breathe with me — always tappable, pulses when tension is Elevated/High -->
+            <button class="breathe-cta" id="breatheCta" type="button">
+                <span class="breathe-cta-ico" aria-hidden="true">🫧</span>
+                <span class="breathe-cta-text">
+                    <span class="breathe-cta-title">Breathe with me</span>
+                    <span class="breathe-cta-sub" id="breatheCtaSub">a calm minute together</span>
+                </span>
+                <span class="breathe-cta-arrow" aria-hidden="true">›</span>
+            </button>
+        </main>
+    </div>
+
+    <!-- ============================== Collection / Inventory modal ============================== -->
+    <div class="coll-modal" id="collModal" role="dialog" aria-modal="true" aria-labelledby="collTitle" hidden>
+        <div class="coll-sheet">
+            <div class="coll-head">
+                <div>
+                    <div class="coll-title" id="collTitle">Collection</div>
+                    <div class="coll-sub">ปลดล็อกของและวางในห้อง Mochi เอง</div>
+                </div>
+                <button class="coll-close" id="collClose" type="button" aria-label="ปิด">✕</button>
+            </div>
+            <div class="coll-grid" id="collGrid">
+                <!-- Cards injected by app.js -->
+            </div>
+            <div class="coll-foot">
+                <button class="coll-reset" id="collReset" type="button">🔄 รีเซ็ตของในห้องทั้งหมด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================== Visit-a-friend modal ============================== -->
+    <div class="visit-modal" id="visitModal" role="dialog" aria-modal="true" aria-labelledby="visitTitle" hidden>
+        <div class="visit-sheet">
+            <div class="visit-head">
+                <div>
+                    <div class="visit-title" id="visitTitle">Visit a friend</div>
+                    <div class="visit-sub">peek at someone else's home</div>
+                </div>
+                <button class="visit-close" id="visitClose" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="friends-grid" id="friendsGrid">
+                <!-- Cards injected by app.js from FRIENDS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================== Breathe-with-me overlay ============================== -->
+    <div class="breathe-overlay" id="breatheOverlay" role="dialog" aria-modal="true" aria-labelledby="breathePhaseLabel" hidden>
+        <button class="breathe-close" id="breatheClose" type="button" aria-label="Close breathing exercise">✕</button>
+
+        <div class="breathe-stage">
+            <div class="breathe-phase" id="breathePhaseLabel">Get comfortable…</div>
+
+            <div class="breathe-orb-wrap">
+                <div class="breathe-orb" id="breatheOrb">
+                    <div class="breathe-orb-inner">
+                        <span class="breathe-orb-cat" aria-hidden="true">🐱</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="breathe-meta">
+                <div class="breathe-cycle" id="breatheCycle">Cycle 1 of 4</div>
+                <div class="breathe-time"  id="breatheTime">0:00</div>
+            </div>
+
+            <div class="breathe-progress"><div class="breathe-progress-fill" id="breatheProgressFill"></div></div>
+
+            <div class="breathe-actions">
+                <button class="breathe-skip" id="breatheSkip" type="button">Stop early</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom-tab nav — only shown on mobile (handles touch and pointer) -->
+    <nav class="tabbar" id="tabbar" aria-label="Main tabs">
+        <button class="tab" data-tab="mochi" aria-label="Mochi">
+            <span class="tab-ico">🐱</span>
+            <span class="tab-label">Mochi</span>
+        </button>
+        <button class="tab" data-tab="dash" aria-label="Dashboard">
+            <span class="tab-ico">📊</span>
+            <span class="tab-label">Dashboard</span>
+        </button>
+        <button class="tab" data-tab="log" aria-label="Food log">
+            <span class="tab-ico">🍱</span>
+            <span class="tab-label">Food Log</span>
+        </button>
+    </nav>
+
+    <script src="vendor/phaser.min.js"></script>
+    <script src="twemoji-init.js?v=20260528v"></script>
+    <script src="game.js?v=20260528v"></script>
+    <script src="app.js?v=20260528v"></script>
+    <script src="stress.js?v=20260528v"></script>
+    <script src="breathe.js?v=20260528v"></script>
+    <script src="mochi_speech.js?v=20260528v"></script>
+</body>
+</html>

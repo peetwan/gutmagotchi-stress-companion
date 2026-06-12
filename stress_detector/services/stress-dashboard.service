@@ -1,0 +1,23 @@
+[Unit]
+Description=Stress Detector Dashboard (port 8080)
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arduino
+Group=arduino
+WorkingDirectory=/home/arduino/ArduinoApps/stress_detector/python
+ExecStart=/usr/bin/python3 /home/arduino/ArduinoApps/stress_detector/python/dashboard.py
+StandardOutput=append:/home/arduino/ArduinoApps/stress_detector/python/dashboard.log
+StandardError=append:/home/arduino/ArduinoApps/stress_detector/python/dashboard.log
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=15
+# กัน CPU spike — limit dashboard ไม่เกิน 50% ของ 1 core (เผื่อ misbehave)
+CPUQuota=50%
+# กัน memory leak — kill ถ้าใช้เกิน 256 MB
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

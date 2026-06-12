@@ -1,0 +1,10 @@
+# Python dependencies สำหรับ brain (รันบน Linux side ของ UNO Q)
+#
+# numpy — ใช้คำนวณ z-score, MAD, EWMA, slope ฯลฯ
+# bleak — BLE client สำหรับเชื่อมกับ Nano 33 BLE Sense (StressNano)
+#
+# Note: river (online ML) ถูกติดตั้งแยกผ่าน `pip install --target=/app/python river`
+#       ดูรายละเอียดใน Stree_score.md section 5
+
+numpy
+bleak

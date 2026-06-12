@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffeede">
+    <title>My Journey · Mochi</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/icon-16.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/icon-180.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Gutmagotchi">
+    <meta name="application-name" content="Gutmagotchi">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="journey.css">
+</head>
+<body class="journey-body">
+    <main class="journey">
+        <!-- Cozy header -->
+        <header class="j-head">
+            <div class="j-title">
+                <span class="j-mochi">🐱</span>
+                <div>
+                    <div class="j-name">My Journey</div>
+                    <div class="j-sub">เส้นทางของฉันกับ Mochi · <span id="genTs">—</span></div>
+                </div>
+            </div>
+            <div class="j-tools no-print">
+                <select id="rangeSel" class="j-range">
+                    <option value="7">7 วัน</option>
+                    <option value="30">30 วัน</option>
+                    <option value="60" selected>60 วัน</option>
+                    <option value="90">90 วัน</option>
+                </select>
+                <div class="j-back-group">
+                    <a href="/#mochi" class="j-back">← Mochi</a>
+                    <a href="/#dash"  class="j-back">📊 Dashboard</a>
+                    <a href="/#log"   class="j-back">🍱 Food Log</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mochi's reflection (personal, not clinical) -->
+        <section class="card j-mochi-say">
+            <div class="j-bubble">
+                <span class="j-bubble-ico">🐱</span>
+                <span class="j-bubble-text" id="mochiSay">…</span>
+            </div>
+        </section>
+
+        <!-- Big stats — friendly framing -->
+        <section class="j-kpis">
+            <div class="kpi-card kpi-orange">
+                <div class="kpi-emoji">📆</div>
+                <div class="kpi-val" id="kDays">—</div>
+                <div class="kpi-label">วันกับ Mochi</div>
+            </div>
+            <div class="kpi-card kpi-green">
+                <div class="kpi-emoji">🌿</div>
+                <div class="kpi-val" id="kCalm">—%</div>
+                <div class="kpi-label">เวลา calm</div>
+            </div>
+            <div class="kpi-card kpi-pink">
+                <div class="kpi-emoji">🍱</div>
+                <div class="kpi-val" id="kMeals">—</div>
+                <div class="kpi-label">มื้อ/วันเฉลี่ย</div>
+            </div>
+            <div class="kpi-card kpi-purple">
+                <div class="kpi-emoji">🫧</div>
+                <div class="kpi-val" id="kBreath">—</div>
+                <div class="kpi-label">ครั้งที่หายใจกับ Mochi</div>
+            </div>
+            <div class="kpi-card kpi-amber">
+                <div class="kpi-emoji">⚡</div>
+                <div class="kpi-val" id="kRough">—</div>
+                <div class="kpi-label">ช่วงเครียดหนัก</div>
+            </div>
+            <div class="kpi-card kpi-blue">
+                <div class="kpi-emoji">💚</div>
+                <div class="kpi-val" id="kCare">—</div>
+                <div class="kpi-label">ดูแลตัวเอง /100</div>
+            </div>
+            <div class="kpi-card kpi-cream">
+                <div class="kpi-emoji">📈</div>
+                <div class="kpi-val" id="kTrend">—</div>
+                <div class="kpi-label">vs สัปดาห์ก่อน</div>
+            </div>
+        </section>
+
+        <!-- Daily rhythm chart -->
+        <section class="card">
+            <div class="j-card-h">
+                <div class="j-card-title">จังหวะของแต่ละวัน</div>
+                <div class="j-card-sub">stress + flare เฉลี่ยรายวัน</div>
+            </div>
+            <div class="j-cbox"><canvas id="chDaily"></canvas></div>
+        </section>
+
+        <!-- Peak hour scatter -->
+        <section class="card">
+            <div class="j-card-h">
+                <div class="j-card-title">stress พุ่งช่วงไหนบ่อย?</div>
+                <div class="j-card-sub">แต่ละจุด = 1 วัน · y = ชั่วโมงที่พีค · สี = ระดับ stress วันนั้น</div>
+            </div>
+            <div class="j-cbox"><canvas id="chPeakHour"></canvas></div>
+        </section>
+
+        <!-- Self-care over time -->
+        <section class="card">
+            <div class="j-card-h">
+                <div class="j-card-title">การดูแลตัวเอง</div>
+                <div class="j-card-sub">คะแนนรายวัน + วินัยกินมื้ออาหาร</div>
+            </div>
+            <div class="j-cbox"><canvas id="chCare"></canvas></div>
+        </section>
+
+        <!-- Rough moments -->
+        <section class="card">
+            <div class="j-card-h">
+                <div class="j-card-title">ช่วงเครียดหนัก (last <span id="epDays">60</span> วัน)</div>
+                <div class="j-card-sub">moments ที่ flare พุ่งและอยู่นาน</div>
+            </div>
+            <div class="tbl-wrap">
+                <table class="j-tbl" id="epTable">
+                    <thead><tr>
+                        <th>เมื่อ</th><th>พีค</th><th>กี่นาที</th>
+                        <th>สาเหตุ</th><th>ท้องว่าง (ชม.)</th><th>stress เฉลี่ย</th>
+                    </tr></thead>
+                    <tbody><tr><td colspan="6" class="empty">ยังไม่มีบันทึกช่วงเครียดหนัก 🌿</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Breathing sessions -->
+        <section class="card">
+            <div class="j-card-h">
+                <div class="j-card-title">ครั้งที่ Mochi ชวนหายใจ</div>
+                <div class="j-card-sub">ทุกครั้งที่ใช้ Breathe-with-me</div>
+            </div>
+            <div class="tbl-wrap">
+                <table class="j-tbl" id="brTable">
+                    <thead><tr>
+                        <th>เมื่อ</th><th>ครบรอบ</th><th>stress ก่อน</th>
+                        <th>stress หลัง</th><th>Δ</th>
+                    </tr></thead>
+                    <tbody><tr><td colspan="5" class="empty">ยังไม่มีการหายใจที่บันทึกไว้ 🫧</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Personal notes -->
+        <section class="card">
+            <div class="j-card-h">
+                <div class="j-card-title">บันทึกของฉัน</div>
+                <div class="j-card-sub">อาการ · อาหาร · อารมณ์ · ยา</div>
+            </div>
+            <div class="j-add-note no-print">
+                <select id="noteType">
+                    <option value="symptom">อาการ</option>
+                    <option value="food_detail">อาหาร</option>
+                    <option value="mood">อารมณ์</option>
+                    <option value="medication">ยา</option>
+                </select>
+                <input id="noteSeverity" type="number" min="1" max="5" placeholder="1-5" />
+                <input id="noteText" type="text" placeholder="เช่น เจ็บท้องหลังกินข้าว 30 นาที" />
+                <button id="noteAddBtn">เพิ่ม</button>
+            </div>
+            <div class="tbl-wrap">
+                <table class="j-tbl" id="ntTable">
+                    <thead><tr><th>เมื่อ</th><th>ประเภท</th><th>ระดับ</th><th>บันทึก</th></tr></thead>
+                    <tbody><tr><td colspan="4" class="empty">ยังไม่มีบันทึก เริ่มเขียนได้เลย 📝</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Optional: share with someone -->
+        <section class="card j-share">
+            <div class="j-share-body">
+                <span class="j-share-ico">💌</span>
+                <div>
+                    <div class="j-share-title">อยากส่งให้คนที่ดูแลเราดู?</div>
+                    <div class="j-share-sub">Export เป็น CSV หรือพิมพ์เป็น PDF — เลือกได้ตามสบาย ไม่บังคับ</div>
+                </div>
+                <div class="j-share-actions">
+                    <a class="j-pill" id="csvBtn" href="#" download>CSV</a>
+                    <button class="j-pill" onclick="window.print()">🖨 PDF</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="twemoji-init.js"></script>
+    <script src="journey.js"></script>
+</body>
+</html>

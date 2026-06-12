@@ -1,0 +1,29 @@
+{
+  "name": "real-dashboard",
+  "version": "1.0.0",
+  "description": "RealDashboard — Mochi the Tamagotchi (right) + redesigned Stress Insights panel (left), driven by the real Arduino UNO Q Stress_Detector. Polls the stress brain on port 8080 and mirrors live stress into Mochi's mood.",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "mock": "node src/mock_stress_dashboard.js",
+    "demo": "node src/mock_stress_dashboard.js & sleep 1 && node src/server.js",
+    "test": "jest src/ --runInBand --detectOpenHandles",
+    "simulate": "node src/simulate_telemetry.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "msgpack-lite": "^0.1.26",
+    "phaser": "^4.1.0",
+    "ws": "^8.17.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "puppeteer-core": "^25.0.4",
+    "supertest": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "private": true
+}

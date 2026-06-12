@@ -1,0 +1,13 @@
+[Unit]
+Description=Stress_Detector DB rollup + retention (nightly)
+After=stress-dashboard.service
+
+[Service]
+Type=oneshot
+User=arduino
+WorkingDirectory=/home/arduino/ArduinoApps/stress_detector/python
+ExecStart=/usr/bin/python3 /home/arduino/ArduinoApps/stress_detector/python/db_maintenance.py
+# 5-min soft timeout — aggregate of 86 400 rows is normally <10s on the Uno Q
+TimeoutStartSec=5min
+Nice=10
+IOSchedulingClass=idle

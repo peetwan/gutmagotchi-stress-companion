@@ -1,0 +1,1921 @@
+/* RealDashboard — cozy 2-column on desktop, 3-tab bottom-nav on mobile.
+   Desktop:  [ Dash | Mochi ]      Mobile: one full-screen panel at a time,
+            [ Log  | Mochi ]               switched by the bottom tabbar.       */
+
+:root {
+    --cream: #fff7ed;
+    --card: #fffaf3;
+    --ink: #5b4636;
+    --ink-soft: #9c8472;
+    --ink-faint: #b9a18a;
+    --accent: #f08a3c;
+    --accent-deep: #d9692a;
+    --shadow: rgba(120, 80, 40, 0.18);
+    --line: rgba(155, 124, 95, 0.18);
+
+    --energy: #54c9f2;
+    --hunger: #ff9f43;
+    --happiness: #ff6b8a;
+    --focus: #59d09a;
+
+    --stress-calm: #59d09a;
+    --stress-mid:  #ff9f43;
+    --stress-high: #ff4d5e;
+
+    --feed-bg:  #ffe6cf;  --feed-shadow:  #f0cba6;
+    --play-bg:  #ffdfe7;  --play-shadow:  #f3bfcb;
+    --sleep-bg: #e6e3ff;  --sleep-shadow: #ccc6f2;
+    --clean-bg: #e1f4e8;  --clean-shadow: #bfe4cc;
+
+    font-family: 'Quicksand', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+body {
+    min-height: 100%;
+    padding: 28px 24px;
+    padding-top: calc(28px + env(safe-area-inset-top));
+    background:
+        radial-gradient(circle at 20% 15%, #fff2e0 0%, transparent 55%),
+        radial-gradient(circle at 85% 80%, #ffe3d0 0%, transparent 50%),
+        linear-gradient(160deg, #ffeede 0%, #ffe0cc 100%);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button { font-family: inherit; }
+
+/* ============================== Stage (desktop grid) ============================== */
+.stage {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-bottom: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 460px;
+    grid-template-areas:
+        "dash mochi"
+        "log  mochi";
+    column-gap: 28px;
+    row-gap: 20px;
+    align-items: start;
+}
+
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.panel-dash  { grid-area: dash; }
+.panel-log   { grid-area: log; }
+.panel-mochi {
+    grid-area: mochi;
+}
+
+/* ============================== Card surfaces ============================== */
+.panel-dash, .panel-log {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 22px;
+    border: 3px solid #fff;
+    box-shadow:
+        0 24px 48px -16px var(--shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -3px 0 rgba(120, 80, 40, 0.06);
+}
+
+.board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 6px;
+    gap: 12px;
+}
+.board-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.board-emoji {
+    font-size: 1.6rem;
+    width: 44px; height: 44px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: #ffe6cf;
+    box-shadow: inset 0 -3px 0 rgba(120, 80, 40, 0.08);
+}
+.board-name {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: var(--ink);
+    line-height: 1;
+}
+.board-sub {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    margin-top: 3px;
+    letter-spacing: 0.02em;
+}
+.board-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+}
+.board-link-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #d9c5b1;
+    transition: background 0.3s, box-shadow 0.3s;
+}
+.board-link-dot.on {
+    background: var(--stress-calm);
+    box-shadow: 0 0 0 0 rgba(89, 208, 154, 0.55);
+    animation: linkpulse 1.6s ease-in-out infinite;
+}
+
+.card {
+    background: #fbeede;
+    border-radius: 18px;
+    padding: 12px 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.card-label {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.card-sub {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: none;
+    letter-spacing: 0;
+}
+.card-link {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+    text-decoration: none;
+    background: #fff7ed;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-left: auto;
+    transition: background 0.2s, transform 0.08s;
+}
+.card-link:hover  { background: #ffe6cf; }
+.card-link:active { transform: translateY(1px); }
+
+/* ============================== Stress hero ============================== */
+.stress-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 18px;
+    background: linear-gradient(150deg, #fff3e0 0%, #ffe3d0 100%);
+}
+.hero-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hero-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    font-weight: 700;
+}
+.hero-val {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 3.4rem;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.35s ease;
+}
+.hero-pill {
+    align-self: flex-start;
+    margin-top: 4px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(155, 124, 95, 0.16);
+    color: var(--ink-soft);
+    transition: background 0.35s, color 0.35s;
+}
+.hero-aside {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.mini {
+    background: #fff7ed;
+    border-radius: 14px;
+    padding: 9px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.mini-label {
+    font-size: 0.55rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.mini-val {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================== Range toggle ============================== */
+.range-row { display: flex; align-items: center; gap: 12px; padding: 0 4px; }
+.range-label {
+    font-size: 0.66rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.range {
+    display: flex;
+    gap: 4px;
+    background: #fbeede;
+    padding: 4px;
+    border-radius: 999px;
+}
+.range button {
+    background: transparent;
+    color: var(--ink-soft);
+    border: none;
+    padding: 5px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.74rem;
+    font-weight: 700;
+    transition: background 0.15s, color 0.15s;
+}
+.range button:hover { color: var(--ink); }
+.range button.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 10px -3px rgba(240, 138, 60, 0.55);
+}
+
+/* ============================== Charts ============================== */
+.chart-card { padding: 12px 14px 14px; }
+.chart-box { position: relative; height: 168px; }
+
+/* ============================== SNR bars ============================== */
+.snr-bars { display: flex; flex-direction: column; gap: 7px; }
+.snr-bar {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 3.2rem;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+}
+.snr-name { color: var(--ink-soft); text-transform: capitalize; font-weight: 600; }
+.snr-track {
+    height: 8px;
+    background: #fff7ed;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.snr-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--stress-calm), var(--stress-mid) 60%, var(--stress-high));
+    transition: width 0.4s ease;
+}
+.snr-fill.low { background: linear-gradient(90deg, var(--ink-faint), var(--ink-soft)); }
+.snr-val {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 0.74rem;
+}
+
+/* ============================== Raw sensors grid ============================== */
+.raw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.raw {
+    background: #fff7ed;
+    border-radius: 12px;
+    padding: 9px 10px;
+    display: flex; flex-direction: column; gap: 2px;
+}
+.rk {
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    font-weight: 700;
+}
+.rv {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================== Today's summary card ============================== */
+.today-card {
+    background: linear-gradient(150deg, #fff3e0 0%, #fff7ed 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+}
+.today-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(155, 124, 95, 0.12);
+    overflow: hidden;
+}
+.tbar-fill {
+    height: 100%;
+    transition: width 0.6s ease;
+}
+.tbar-calm { background: var(--stress-calm); }
+.tbar-elev { background: var(--stress-mid); }
+.tbar-high { background: var(--stress-high); }
+
+.today-legend {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+.tleg { display: flex; align-items: center; gap: 6px; }
+.tdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tdot-calm { background: var(--stress-calm); }
+.tdot-elev { background: var(--stress-mid); }
+.tdot-high { background: var(--stress-high); }
+
+.today-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 2px;
+}
+.tstat {
+    background: #fff7ed;
+    border-radius: 12px;
+    padding: 8px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.tlabel {
+    font-size: 0.56rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.tval {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================== "What Mochi sees" cues ============================== */
+.cues {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.cue {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff7ed;
+    border-radius: 12px;
+    padding: 9px 10px;
+    transition: background 0.3s;
+}
+.cue.alert { background: #ffe3d0; }
+.cue-ico {
+    font-size: 1.2rem;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.cue-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.cue-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--ink);
+    line-height: 1.15;
+}
+.cue-sub {
+    font-size: 0.66rem;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+}
+
+/* ============================== Mochi screen tap affordance ============================== */
+.screen { cursor: pointer; }
+.screen:active #gameMount canvas { transform: scale(0.985); transition: transform 0.12s ease; }
+
+/* Heart particle that floats up when Mochi is petted */
+.pet-heart {
+    position: absolute;
+    pointer-events: none;
+    font-size: 1.8rem;
+    opacity: 1;
+    z-index: 5;
+    animation: petHeartRise 1.1s ease-out forwards;
+}
+@keyframes petHeartRise {
+    0%   { transform: translate(-50%, 0)    scale(0.6); opacity: 0; }
+    20%  { transform: translate(-50%, -10px) scale(1.2); opacity: 1; }
+    100% { transform: translate(-50%, -90px) scale(0.7); opacity: 0; }
+}
+
+/* ============================== Food log: wellness hero card ============================== */
+.last-meal-hero {
+    background: linear-gradient(150deg, #fff3e0 0%, #ffe3d0 100%);
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: inset 0 -3px 0 rgba(155, 124, 95, 0.08);
+}
+.lmh-ico {
+    font-size: 2rem;
+    line-height: 1;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 -2px 0 rgba(155, 124, 95, 0.06);
+}
+.lmh-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.lmh-since {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+    color: var(--ink);
+    line-height: 1.15;
+}
+.lmh-sub {
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+    line-height: 1.3;
+}
+.lmh-next {
+    font-size: 0.74rem;
+    color: var(--accent-deep);
+    font-weight: 600;
+    margin-top: 6px;
+    line-height: 1.3;
+}
+.lmh-next:empty { display: none; }
+
+/* ============================== Meal log buttons ============================== */
+.meal-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.meal-btn {
+    border: none;
+    cursor: pointer;
+    border-radius: 18px;
+    padding: 14px 6px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    color: var(--ink);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.2s ease;
+    min-height: 88px;
+}
+.meal-btn:hover  { filter: brightness(1.03) saturate(1.06); }
+.meal-btn:active { transform: translateY(4px); box-shadow: none !important; }
+.meal-btn:disabled { cursor: wait; opacity: 0.7; }
+.meal-snack { background: var(--feed-bg);  box-shadow: 0 5px 0 var(--feed-shadow); }
+.meal-light { background: var(--clean-bg); box-shadow: 0 5px 0 var(--clean-shadow); }
+.meal-full  { background: var(--play-bg);  box-shadow: 0 5px 0 var(--play-shadow); }
+.meal-btn .meal-ico {
+    font-size: 1.7rem;
+    line-height: 1;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.65);
+}
+.meal-btn .meal-name { font-size: 0.85rem; letter-spacing: 0.01em; }
+.meal-btn .meal-hint { display: none; }
+.meal-btn.sent { animation: mealSent 0.6s ease-out; }
+@keyframes mealSent {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(0.96); }
+    65%  { transform: scale(1.06); }
+    100% { transform: scale(1); }
+}
+.meal-status {
+    margin-top: 10px;
+    min-height: 1.1rem;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    text-align: center;
+    transition: color 0.3s;
+}
+.meal-status.ok    { color: #2a8f5e; }
+.meal-status.err   { color: #c33744; }
+.meal-status.send  { color: var(--accent-deep); }
+
+/* Today's meals — dot timeline (wellness vibe, soft + simple) */
+.today-card { padding-top: 14px; }
+.today-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 2px;
+}
+.today-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+}
+.today-count {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    background: #fff7ed;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+.meal-history {
+    display: flex; flex-direction: column;
+    max-height: 240px;
+    overflow-y: auto;
+    gap: 2px;
+    position: relative;
+}
+.mh {
+    display: grid;
+    grid-template-columns: 1rem 3rem 1.4rem 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    transition: background 0.15s ease;
+}
+.mh:hover { background: #fff7ed; }
+.mh-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    justify-self: center;
+    box-shadow: 0 0 0 3px rgba(240, 138, 60, 0.12);
+}
+.mh-snack .mh-dot { background: #f29d4a; box-shadow: 0 0 0 3px rgba(242, 157, 74, 0.15); }
+.mh-light .mh-dot { background: #5cc28e; box-shadow: 0 0 0 3px rgba(92, 194, 142, 0.15); }
+.mh-full  .mh-dot { background: #9b7cff; box-shadow: 0 0 0 3px rgba(155, 124, 255, 0.15); }
+.mh-time {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+.mh-ico { font-size: 1.05rem; text-align: center; line-height: 1; }
+.mh-size {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    text-transform: capitalize;
+}
+
+/* ============================== Activity feed (modern wellness card style) ============================== */
+.events {
+    display: flex; flex-direction: column;
+    max-height: 280px;
+    overflow-y: auto;
+    gap: 8px;
+    padding: 2px;
+}
+.events::-webkit-scrollbar,
+.meal-history::-webkit-scrollbar { width: 6px; }
+.events::-webkit-scrollbar-thumb,
+.meal-history::-webkit-scrollbar-thumb { background: rgba(155, 124, 95, 0.25); border-radius: 999px; }
+
+/* Each event is a soft pastel card with an icon, a title, and a relative
+   timestamp. Background tint signals type at a glance (calm green for meals,
+   warm red for stress peaks, amber for nudges). */
+.ev {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: linear-gradient(150deg, #fff8ed 0%, #fff3df 100%);
+    border-radius: 14px;
+    box-shadow: inset 0 -2px 0 rgba(155, 124, 95, 0.06), 0 1px 3px -1px rgba(155, 124, 95, 0.08);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.ev:hover {
+    transform: translateY(-1px);
+    box-shadow: inset 0 -2px 0 rgba(155, 124, 95, 0.06), 0 4px 10px -2px rgba(155, 124, 95, 0.15);
+}
+
+/* Icon disc */
+.ev-icon {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.75);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem;
+    line-height: 1;
+    box-shadow: inset 0 -2px 0 rgba(155, 124, 95, 0.08);
+    flex-shrink: 0;
+}
+
+/* Text block */
+.ev-body {
+    display: flex; flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+.ev-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.86rem;
+    color: var(--ink);
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ev-meta {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    line-height: 1.3;
+}
+
+/* Raw time on the right for users who care about exact clock time */
+.ev-clock {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+/* Type-specific tints — subtle, wellness-friendly. */
+.ev.meal    { background: linear-gradient(150deg, #f1faf2 0%, #e3f4e8 100%); }
+.ev.episode { background: linear-gradient(150deg, #fff0f1 0%, #ffe2e4 100%); }
+.ev.nudge   { background: linear-gradient(150deg, #fff5e6 0%, #ffe8c8 100%); }
+.ev.evt     { background: linear-gradient(150deg, #fff8ed 0%, #fff3df 100%); }
+
+/* Empty state — softer, less scary */
+.ev-empty {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    text-align: center;
+    padding: 18px 12px;
+    background: #fffaf0;
+    border-radius: 12px;
+    border: 1px dashed rgba(155, 124, 95, 0.25);
+}
+.ev-empty {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    padding: 14px 0;
+    opacity: 0.7;
+}
+
+/* ============================== Mochi device (RIGHT on desktop) ============================== */
+.device {
+    width: 460px;
+    max-width: 100%;
+    background: var(--card);
+    border-radius: 36px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow:
+        0 24px 48px -16px var(--shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -3px 0 rgba(120, 80, 40, 0.06);
+    border: 3px solid #fff;
+}
+
+.device-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; gap: 8px; flex-wrap: wrap; }
+.pet-id { display: flex; align-items: center; gap: 10px; }
+.pet-emoji { font-size: 1.6rem; }
+.pet-name {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.4rem;
+    color: var(--ink);
+}
+.pet-level {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #fff;
+    background: var(--accent);
+    padding: 5px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px -3px var(--accent);
+}
+
+/* Screen (canvas-friendly border-radius — see comment in TamagotDashboard's CSS) */
+.screen {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 26px;
+    background: #2a1d18;
+    border: 5px solid #fff;
+    box-shadow:
+        inset 0 0 0 3px rgba(120, 80, 40, 0.12),
+        0 10px 24px -12px var(--shadow);
+}
+#gameMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+#gameMount canvas { display: block; border-radius: 21px; image-rendering: auto; }
+
+.status-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 500;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    color: #fff;
+    background: rgba(40, 28, 22, 0.72);
+    padding: 6px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    pointer-events: none;
+    backdrop-filter: blur(2px);
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Mochi proactive speech — takes over the status pill briefly (~9s) with a
+   softer cream background, slight pop-in, and multi-line wrapping. Reverts
+   back to the mood text after fade. See mochi_speech.js for the lifecycle. */
+.status-pill.speaking {
+    background: linear-gradient(160deg, #fff 0%, #fff4e3 100%);
+    color: var(--ink);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    padding: 8px 16px;
+    max-width: calc(100% - 24px);
+    white-space: normal;
+    text-align: center;
+    box-shadow: 0 4px 14px -4px rgba(40, 28, 22, 0.25), inset 0 -2px 0 rgba(155, 124, 95, 0.08);
+    animation: pillSpeakIn 0.32s ease-out;
+    bottom: 14px;
+}
+.status-pill.speaking.fading {
+    animation: pillSpeakOut 0.32s ease-in forwards;
+}
+@keyframes pillSpeakIn {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.92); }
+    60%  {              transform: translateX(-50%) translateY(0)   scale(1.04); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0)   scale(1); }
+}
+@keyframes pillSpeakOut {
+    from { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.97); }
+}
+
+/* Wellness mirror */
+.wellness {
+    background: #fbeede;
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 9px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.well-head { display: flex; align-items: center; gap: 9px; }
+.well-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--ink);
+}
+.mood-chip {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.7rem;
+    color: #fff;
+    background: var(--focus);
+    padding: 3px 11px;
+    border-radius: 999px;
+    transition: background 0.35s ease;
+}
+.link-dot {
+    margin-left: auto;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.link-dot::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #cdbca9;
+    transition: background 0.3s;
+}
+.link-dot.linked { color: var(--focus); }
+.link-dot.linked::before {
+    background: var(--focus);
+    animation: linkpulse 1.6s ease-in-out infinite;
+}
+@keyframes linkpulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(89, 208, 154, 0.55); }
+    50%      { box-shadow: 0 0 0 5px rgba(89, 208, 154, 0); }
+}
+.well-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.wstat {
+    background: #fff7ed;
+    border-radius: 12px;
+    padding: 7px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.wlabel {
+    font-size: 0.56rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.wval {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--ink);
+    transition: color 0.3s;
+}
+
+/* XP track */
+.xp-track { height: 8px; background: #f1e3d4; border-radius: 999px; overflow: hidden; }
+.xp-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffd27a, var(--accent));
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Need meters */
+.needs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; padding: 4px 2px; }
+.need { display: flex; align-items: center; gap: 8px; position: relative; }
+.need-ico { font-size: 1.1rem; width: 22px; text-align: center; }
+.meter { flex: 1; height: 12px; background: #f1e3d4; border-radius: 999px; overflow: hidden; }
+.meter-fill {
+    height: 100%; width: 100%; border-radius: 999px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+}
+.fill-energy { background: var(--energy); }
+.fill-hunger { background: var(--hunger); }
+.fill-happiness { background: var(--happiness); }
+.fill-focus { background: var(--focus); }
+.need-val { font-size: 0.72rem; font-weight: 700; color: var(--ink-soft); width: 34px; text-align: right; }
+.need.alert .need-ico { animation: pulse 0.9s ease-in-out infinite; }
+.need.alert .need-val { color: var(--accent-deep); }
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.35); }
+}
+
+/* Collection chip + quick clear-room button */
+.collection-row { display: flex; gap: 6px; align-items: stretch; }
+.collection-row .collection-chip { flex: 1; }
+.clear-room-btn {
+    border: none;
+    cursor: pointer;
+    background: #ffdfe7;
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 0 14px;
+    font-size: 1.2rem;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(120,80,40,.05);
+    transition: transform .08s, background .2s;
+}
+.clear-room-btn:hover  { background: #f3bfcb; }
+.clear-room-btn:active { transform: translateY(2px); }
+
+/* Collection chip — unlockable progress (Phase 5) */
+.collection-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe6cf 100%);
+    border-radius: 16px;
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(120,80,40,.05);
+    transition: transform .08s, filter .2s;
+}
+.collection-chip:hover  { filter: brightness(1.04); }
+.collection-chip:active { transform: translateY(2px); }
+.cc-ico {
+    font-size: 1.1rem;
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,.65);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.cc-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.cc-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.84rem;
+    color: var(--ink);
+    line-height: 1;
+}
+.cc-sub {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.66rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+}
+.cc-count {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--accent-deep);
+    font-variant-numeric: tabular-nums;
+    background: rgba(255,255,255,.6);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+/* Collection / Inventory modal */
+.coll-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(91, 70, 54, 0.36);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 90;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+.coll-modal[hidden] { display: none; }
+.coll-modal.is-open { opacity: 1; pointer-events: auto; }
+.coll-sheet {
+    width: 100%;
+    max-width: 560px;
+    background: var(--card);
+    border-radius: 28px 28px 0 0;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 -20px 60px -20px rgba(120,80,40,.4);
+    transform: translateY(20px);
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    max-height: 80vh;
+    overflow-y: auto;
+}
+.coll-modal.is-open .coll-sheet { transform: translateY(0); }
+.coll-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.coll-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--ink);
+}
+.coll-sub {
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+    margin-top: 2px;
+}
+.coll-close {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: #fff7ed;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 2px 6px -2px var(--shadow);
+}
+.coll-close:hover { color: var(--ink); }
+
+.coll-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+@media (min-width: 540px) {
+    .coll-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.coll-card {
+    background: #fff7ed;
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    box-shadow: inset 0 -2px 0 rgba(120,80,40,.06);
+    transition: transform 0.08s;
+}
+.coll-card.placed { background: linear-gradient(135deg, #fff3e0 0%, #ffe6cf 100%); }
+.coll-card.locked { opacity: 0.55; }
+.coll-card-img {
+    width: 64px; height: 64px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.6);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.coll-card-img img {
+    max-width: 90%; max-height: 90%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+.coll-card.locked .coll-card-img img { filter: grayscale(1); }
+.coll-card-emoji { font-size: 2.2rem; line-height: 1; }
+.coll-card-name {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.84rem;
+    color: var(--ink);
+    line-height: 1.2;
+}
+.coll-card-req {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.66rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    min-height: 1.5em;
+}
+.coll-card-btn {
+    border: none;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.76rem;
+    transition: transform 0.08s, filter 0.2s;
+    margin-top: 2px;
+}
+.coll-card-btn.place {
+    background: var(--focus);
+    color: #fff;
+    box-shadow: 0 3px 0 #3da378;
+}
+.coll-card-btn.remove {
+    background: #ffe6cf;
+    color: var(--ink);
+    box-shadow: 0 3px 0 #f0cba6;
+}
+.coll-card-btn:disabled {
+    background: rgba(155,124,95,.18);
+    color: var(--ink-soft);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+.coll-card-btn:not(:disabled):hover  { filter: brightness(1.05); }
+.coll-card-btn:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+
+.coll-foot {
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+    display: flex;
+    justify-content: center;
+}
+.coll-reset {
+    border: none;
+    cursor: pointer;
+    background: #fff7ed;
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    transition: background 0.2s, color 0.2s;
+}
+.coll-reset:hover { background: #ffe6cf; color: var(--ink); }
+
+/* Toast notification when a new item unlocks */
+#toastHost {
+    position: fixed;
+    top: 24px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+}
+.unlock-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #fff7ed 0%, #ffe6cf 100%);
+    color: var(--ink);
+    padding: 12px 18px 12px 14px;
+    border-radius: 18px;
+    box-shadow: 0 16px 40px -12px rgba(120,80,40,.4);
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.9rem;
+    min-width: 260px; max-width: 360px;
+    pointer-events: auto;
+    animation: toastIn .35s cubic-bezier(.2,.8,.2,1);
+}
+.unlock-toast.out { animation: toastOut .5s ease-in forwards; }
+.unlock-toast.removed { background: linear-gradient(135deg, #fff7ed 0%, #e6e3ff 100%); }
+.unlock-toast.removed .ut-text b { color: #6a4ec9; }
+.unlock-toast .ut-ico {
+    font-size: 1.6rem;
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,.7);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.unlock-toast .ut-text { line-height: 1.35; }
+.unlock-toast .ut-text b { color: var(--accent-deep); font-weight: 600; }
+@keyframes toastIn  { from { opacity: 0; transform: translateY(-20px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes toastOut { to   { opacity: 0; transform: translateY(-20px) scale(.95); } }
+
+/* Streak chips — compact inline pills, sit inside the header next to Mochi.
+   Label text removed (tooltip in title= attribute keeps the meaning available). */
+.streaks {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+.streak {
+    background: #fff7ed;
+    border-radius: 999px;
+    padding: 4px 10px 4px 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.2s ease, background 0.3s;
+    box-shadow: inset 0 -2px 0 rgba(120, 80, 40, 0.06);
+    cursor: help;
+}
+.streak-meals  { background: #ffe6cf; }
+.streak-breath { background: #e6e3ff; }
+.streak-calm   { background: #e1f4e8; }
+.streak.zero   { opacity: 0.45; }
+.streak.milestone { animation: streakPop 0.6s ease-out; }
+.streak-ico { font-size: 0.95rem; line-height: 1; }
+.streak-num {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--ink);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.streak-lbl { display: none; }
+@keyframes streakPop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.18) rotate(-3deg); }
+    70%  { transform: scale(0.96); }
+    100% { transform: scale(1); }
+}
+
+/* Mochi action buttons */
+.controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 2px; }
+.btn {
+    border: none;
+    cursor: pointer;
+    border-radius: 20px;
+    padding: 12px 4px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.74rem;
+    color: var(--ink);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.2s ease;
+    position: relative;
+}
+.btn-ico {
+    font-size: 1.45rem;
+    line-height: 1;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.6);
+}
+.btn-label { letter-spacing: 0.01em; }
+.btn:hover  { filter: brightness(1.05) saturate(1.06); }
+.btn:active { transform: translateY(5px); box-shadow: none; }
+.btn-feed  { background: var(--feed-bg);  box-shadow: 0 5px 0 var(--feed-shadow); }
+.btn-play  { background: var(--play-bg);  box-shadow: 0 5px 0 var(--play-shadow); }
+.btn-sleep { background: var(--sleep-bg); box-shadow: 0 5px 0 var(--sleep-shadow); }
+.btn-clean { background: var(--clean-bg); box-shadow: 0 5px 0 var(--clean-shadow); }
+
+.badge {
+    position: absolute;
+    top: -5px; right: -3px;
+    min-width: 18px; height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #ff4d5e;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 2px 6px -1px rgba(255, 77, 94, 0.7);
+    display: none;
+}
+.badge.show { display: block; animation: pulse 0.9s ease-in-out infinite; }
+
+/* ============================== Visit-a-friend button + banner + modal ============================== */
+.head-right { display: flex; align-items: center; gap: 8px; }
+.visit-btn {
+    border: none;
+    cursor: pointer;
+    background: #fff7ed;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 12px 4px 6px;
+    display: flex; align-items: center; gap: 5px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    box-shadow: 0 3px 0 rgba(155, 124, 95, 0.18);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.2s ease;
+}
+.visit-btn:hover  { filter: brightness(1.04); }
+.visit-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(155, 124, 95, 0.18); }
+.visit-ico {
+    font-size: 0.95rem;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    display: flex; align-items: center; justify-content: center;
+}
+.visit-label { letter-spacing: 0.01em; }
+
+/* Banner — shown only while visiting */
+.visit-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(135deg, #e6e3ff 0%, #ffe6cf 100%);
+    border-radius: 14px;
+    padding: 8px 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    animation: vbPulse 1.8s ease-in-out infinite;
+}
+.visit-banner[hidden] { display: none; }
+.vb-text {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink);
+}
+.vb-text strong { color: var(--accent-deep); font-weight: 700; }
+.vb-back {
+    border: none;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.74rem;
+    box-shadow: 0 4px 10px -3px var(--accent);
+    transition: transform 0.08s, filter 0.2s;
+}
+.vb-back:hover  { filter: brightness(1.04); }
+.vb-back:active { transform: translateY(2px); }
+@keyframes vbPulse {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 0 rgba(240, 138, 60, 0.25); }
+    50%      { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 6px rgba(240, 138, 60, 0); }
+}
+
+/* Modal */
+.visit-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(91, 70, 54, 0.32);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 90;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+.visit-modal[hidden] { display: none; }
+.visit-modal.is-open { opacity: 1; pointer-events: auto; }
+.visit-sheet {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card);
+    border-radius: 28px 28px 0 0;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 -20px 60px -20px rgba(120, 80, 40, 0.4);
+    transform: translateY(20px);
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.visit-modal.is-open .visit-sheet { transform: translateY(0); }
+.visit-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.visit-title {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--ink);
+}
+.visit-sub {
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+    margin-top: 2px;
+}
+.visit-close {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: #fff7ed;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 2px 6px -2px var(--shadow);
+}
+.visit-close:hover { color: var(--ink); }
+
+.friends-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+.friend-card {
+    border: none;
+    cursor: pointer;
+    background: #fff7ed;
+    border-radius: 20px;
+    padding: 16px 10px 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    box-shadow: 0 5px 0 #f0cba6;
+    transition: transform 0.08s, box-shadow 0.08s, filter 0.2s;
+    text-align: center;
+    font-family: 'Fredoka', sans-serif;
+}
+.friend-card:hover  { filter: brightness(1.03); }
+.friend-card:active { transform: translateY(4px); box-shadow: none; }
+.friend-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 -4px 0 rgba(120, 80, 40, 0.08);
+    /* Background colour is set inline per friend so the avatar tints visibly */
+}
+/* The friend cat sprite is the FIRST 64×64 frame of each AllCats*.png atlas
+   (row 0 = idle pose for that colour). Scaling 64 → 96 px keeps the pixel art
+   crisp; image-rendering pixelated preserves the retro look. */
+.friend-sprite {
+    width: 96px; height: 96px;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-size: 1536px auto;  /* 1024 atlas × (96/64) scale = 1536 */
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+.friend-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--ink);
+    line-height: 1;
+}
+.friend-blurb {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 0.66rem;
+    color: var(--ink-soft);
+    line-height: 1.2;
+}
+
+@media (max-width: 480px) {
+    .friends-grid { grid-template-columns: 1fr; gap: 8px; }
+    .friend-card { flex-direction: row; padding: 12px; gap: 12px; text-align: left; }
+    .friend-avatar { width: 52px; height: 52px; font-size: 1.7rem; flex-shrink: 0; }
+}
+
+/* ============================== Breathe-with-me CTA + overlay ============================== */
+.breathe-cta {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #e6e3ff 0%, #ffe6cf 100%);
+    border: none;
+    border-radius: 18px;
+    cursor: pointer;
+    color: var(--ink);
+    font-family: 'Fredoka', sans-serif;
+    text-align: left;
+    box-shadow: 0 4px 0 rgba(155, 124, 95, 0.22);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.2s ease;
+}
+.breathe-cta:hover  { filter: brightness(1.04) saturate(1.05); }
+.breathe-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(155, 124, 95, 0.22); }
+.breathe-cta-ico {
+    font-size: 1.4rem;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.72);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.breathe-cta-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.breathe-cta-title { font-weight: 600; font-size: 0.92rem; }
+.breathe-cta-sub {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.01em;
+}
+.breathe-cta-arrow {
+    font-size: 1.4rem;
+    color: var(--ink-soft);
+    line-height: 1;
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+}
+.breathe-cta:hover .breathe-cta-arrow { transform: translateX(3px); }
+
+/* Soft urgency when stress is elevated/high — invitation, not alarm */
+.breathe-cta.urge {
+    background: linear-gradient(135deg, #ffe3d0 0%, #ffd9d0 100%);
+    animation: breatheUrge 2.4s ease-in-out infinite;
+}
+.breathe-cta.urge .breathe-cta-sub { color: var(--accent-deep); }
+@keyframes breatheUrge {
+    0%, 100% { box-shadow: 0 4px 0 rgba(155, 124, 95, 0.22), 0 0 0 0 rgba(240, 138, 60, 0.35); }
+    50%      { box-shadow: 0 4px 0 rgba(155, 124, 95, 0.22), 0 0 0 10px rgba(240, 138, 60, 0); }
+}
+
+/* ----- Fullscreen overlay ----- */
+.breathe-overlay {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(255, 242, 224, 0.92) 0%, rgba(255, 224, 204, 0.95) 60%, rgba(255, 217, 196, 0.97) 100%);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+.breathe-overlay[hidden] { display: none; }     /* hard-hide for non-active */
+.breathe-overlay.is-open { opacity: 1; pointer-events: auto; }
+
+.breathe-close {
+    position: absolute;
+    top: calc(18px + env(safe-area-inset-top));
+    right: 18px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ink);
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px -4px var(--shadow);
+    transition: transform 0.1s ease, background 0.2s ease;
+}
+.breathe-close:hover  { background: rgba(255, 255, 255, 0.85); }
+.breathe-close:active { transform: scale(0.94); }
+
+.breathe-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    width: 100%;
+    max-width: 420px;
+}
+
+.breathe-phase {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.4rem;
+    color: var(--ink);
+    text-align: center;
+    min-height: 1.6rem;
+    transition: opacity 0.4s ease;
+}
+
+.breathe-orb-wrap {
+    width: min(78vw, 320px);
+    height: min(78vw, 320px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.breathe-orb {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff7ed 0%, #ffd6a5 55%, #f0a866 100%);
+    box-shadow:
+        0 30px 70px -20px rgba(240, 138, 60, 0.45),
+        inset 0 -10px 30px rgba(155, 124, 95, 0.15),
+        inset 0 6px 18px rgba(255, 255, 255, 0.6);
+    transform: scale(0.55);
+    transition: transform var(--phase-ms, 4000ms) ease-in-out,
+                background var(--phase-ms, 4000ms) ease-in-out,
+                box-shadow var(--phase-ms, 4000ms) ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.breathe-orb-inner {
+    width: 60%; height: 60%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+}
+.breathe-orb-cat {
+    font-size: clamp(2.4rem, 8vw, 3.4rem);
+    transition: transform var(--phase-ms, 4000ms) ease-in-out;
+}
+
+/* phase styles — set by JS via .phase-{in,holdIn,out,holdOut} on .breathe-orb */
+.breathe-orb.phase-in       { transform: scale(1.05); }
+.breathe-orb.phase-holdIn   { transform: scale(1.05); }
+.breathe-orb.phase-out      { transform: scale(0.55); background: radial-gradient(circle at 35% 30%, #fff7ed 0%, #cfe6d4 55%, #87b89c 100%); }
+.breathe-orb.phase-holdOut  { transform: scale(0.55); }
+.breathe-orb.phase-in .breathe-orb-cat      { transform: scale(0.9); }
+.breathe-orb.phase-out .breathe-orb-cat     { transform: scale(1.05); }
+
+/* Glow ring that pulses subtly with phase */
+.breathe-orb-wrap::after {
+    content: '';
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    border: 2px solid rgba(240, 138, 60, 0.22);
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+}
+.breathe-orb-wrap.is-active::after { opacity: 1; transform: scale(1.05); }
+
+.breathe-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 6px;
+}
+.breathe-cycle {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
+}
+.breathe-time {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.breathe-progress {
+    width: 100%;
+    height: 6px;
+    background: rgba(155, 124, 95, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.breathe-progress-fill {
+    height: 100%; width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffd27a, var(--accent));
+    transition: width 0.2s linear;
+}
+
+.breathe-actions { display: flex; gap: 12px; }
+.breathe-skip {
+    border: none;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 10px 22px;
+    background: rgba(255, 255, 255, 0.62);
+    color: var(--ink-soft);
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.08s ease;
+}
+.breathe-skip:hover  { background: rgba(255, 255, 255, 0.85); color: var(--ink); }
+.breathe-skip:active { transform: translateY(2px); }
+
+/* Final "well done" state */
+.breathe-stage.is-done .breathe-phase { font-size: 1.6rem; }
+.breathe-stage.is-done .breathe-orb {
+    transform: scale(1.0);
+    background: radial-gradient(circle at 35% 30%, #fff7ed 0%, #cce8d4 55%, #59d09a 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .breathe-orb, .breathe-orb-cat, .breathe-orb-wrap::after {
+        transition-duration: 0.01ms !important;
+    }
+    .breathe-cta.urge { animation: none !important; }
+}
+
+/* ============================== Bottom tabbar (mobile-only) ============================== */
+.tabbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: none;                          /* shown on mobile via @media below */
+    justify-content: space-around;
+    align-items: stretch;
+    background: rgba(255, 250, 243, 0.92);
+    backdrop-filter: saturate(160%) blur(10px);
+    -webkit-backdrop-filter: saturate(160%) blur(10px);
+    border-top: 1px solid rgba(155, 124, 95, 0.18);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    z-index: 50;
+    box-shadow: 0 -8px 24px -10px var(--shadow);
+}
+.tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px 4px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--ink-soft);
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    border-radius: 14px;
+    transition: color 0.2s, background 0.2s, transform 0.08s;
+}
+.tab-ico { font-size: 1.45rem; line-height: 1; transition: transform 0.2s; }
+.tab-label { font-size: 0.68rem; letter-spacing: 0.02em; }
+.tab.active { color: var(--accent-deep); background: rgba(240, 138, 60, 0.10); }
+.tab.active .tab-ico { transform: translateY(-2px) scale(1.08); }
+.tab:active { transform: scale(0.96); }
+
+/* ============================== Desktop compact (≥1080px) ============================== */
+/* The Mochi panel sticks to the right column on desktop. The whole stack —
+   header → screen → wellness → meters → controls → collection → streaks →
+   breathe CTA — must fit in viewport height so the user never has to scroll
+   to reach the action buttons. Mobile sizes are left unchanged. */
+@media (min-width: 1081px) {
+    .panel-mochi.device {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    /* Header — slim */
+    .device-head { padding: 0; }
+    .pet-name    { font-size: 1.15rem; }
+    .pet-level   { padding: 2px 10px; font-size: 0.82rem; }
+    .visit-btn   { padding: 2px 10px 2px 4px; font-size: 0.7rem; }
+    .visit-ico   { width: 18px; height: 18px; font-size: 0.8rem; }
+
+    /* Screen — biggest possible now that streaks moved into the header. */
+    .screen {
+        width: 440px;
+        height: 440px;
+        max-width: 440px;
+        max-height: 440px;
+        margin: 0 auto;
+        border-width: 4px;
+    }
+    .status-pill { font-size: 0.68rem; padding: 4px 11px; bottom: 9px; }
+
+    /* Wellness mirror — single-line stats, no separate header line */
+    .wellness     { padding: 6px 9px; gap: 5px; border-radius: 12px; }
+    .well-head    { gap: 7px; }
+    .well-title   { font-size: 0.7rem; }
+    .mood-chip    { font-size: 0.62rem; padding: 2px 8px; }
+    .link-dot     { font-size: 0.54rem; gap: 4px; }
+    .well-stats   { gap: 4px; }
+    .wstat        { padding: 3px 1px; gap: 0px; border-radius: 9px; }
+    .wlabel       { font-size: 0.48rem; }
+    .wval         { font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* XP track + need meters */
+    .xp-track     { height: 6px; }
+    .needs        { gap: 5px 14px; padding: 0 2px; }
+    .need-ico     { font-size: 0.95rem; width: 20px; }
+    .meter        { height: 9px; }
+    .need-val     { font-size: 0.66rem; width: 30px; }
+
+    /* Action buttons — slightly more breathing room (streaks moved up). */
+    .controls     { gap: 7px; margin-top: 0; }
+    .btn          { padding: 8px 4px 7px; gap: 4px; border-radius: 16px; font-size: 0.66rem; }
+    .btn-feed     { box-shadow: 0 4px 0 var(--feed-shadow); }
+    .btn-play     { box-shadow: 0 4px 0 var(--play-shadow); }
+    .btn-sleep    { box-shadow: 0 4px 0 var(--sleep-shadow); }
+    .btn-clean    { box-shadow: 0 4px 0 var(--clean-shadow); }
+    .btn-ico      { width: 34px; height: 34px; font-size: 1.1rem; }
+    .btn-label    { font-size: 0.62rem; }
+
+    /* Collection row + clear button */
+    .collection-row  { gap: 5px; }
+    .collection-chip { padding: 5px 9px; gap: 7px; border-radius: 12px; }
+    .cc-ico       { width: 24px; height: 24px; font-size: 0.85rem; }
+    .cc-title     { font-size: 0.74rem; }
+    .cc-sub       { font-size: 0.56rem; }
+    .cc-count     { padding: 2px 7px; font-size: 0.72rem; }
+    .clear-room-btn { padding: 0 10px; font-size: 0.95rem; border-radius: 12px; }
+
+    /* Streaks live in the header now — base style already handles inline pills. */
+
+    /* Breathe-with-me CTA */
+    .breathe-cta       { margin-top: 0; padding: 6px 9px; gap: 8px; border-radius: 12px; }
+    .breathe-cta-ico   { width: 26px; height: 26px; font-size: 0.95rem; }
+    .breathe-cta-title { font-size: 0.78rem; }
+    .breathe-cta-sub   { font-size: 0.58rem; }
+    .breathe-cta-arrow { font-size: 1rem; }
+
+    /* Visit banner — when present, keep slim */
+    .visit-banner { padding: 5px 10px; gap: 8px; border-radius: 10px; }
+    .vb-text      { font-size: 0.72rem; }
+    .vb-back      { padding: 3px 10px; font-size: 0.66rem; }
+}
+
+/* ============================== Mobile tab visibility ============================== */
+/* On screens that can't comfortably show both columns we collapse to one panel
+   at a time, navigated via the bottom tabbar. Default tab is set in JS. */
+@media (max-width: 1080px) {
+    body { padding: 16px 12px 0; }
+    .stage {
+        display: block;
+        max-width: 640px;
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+    .panel { display: none; }
+    .panel.is-active {
+        display: flex;
+        animation: panelIn 0.22s ease-out;
+    }
+    .panel-mochi.is-active { display: flex; }
+    .panel-mochi {
+        position: static;
+        margin: 0 auto;
+    }
+    .tabbar { display: flex; }
+}
+@keyframes panelIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+    body { padding: 12px 10px 0; }
+    .stage { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+    .panel-dash, .panel-log { padding: 16px; border-radius: 24px; }
+    .stress-hero { grid-template-columns: 1fr; padding: 14px; }
+    .hero-val { font-size: 2.8rem; }
+    .hero-aside { grid-template-columns: repeat(3, 1fr); }
+    .raw-grid { grid-template-columns: repeat(2, 1fr); }
+    .device { width: 100%; border-radius: 28px; padding: 16px; }
+    .needs { grid-template-columns: 1fr 1fr; }              /* keep 2 cols, easier to glance */
+    .controls { gap: 8px; }
+    .meal-btn { min-height: 96px; }                         /* bigger touch targets */
+    .chart-box { height: 160px; }
+    .lm-val { font-size: 1.7rem; }
+}
+
+/* ============================== Emoji (Twemoji SVG) ============================== */
+/* Twemoji injects <img class="emoji"> in place of any system emoji.
+   Default: size to parent's font-size with a small vertical offset. */
+img.emoji {
+    display: inline-block;
+    height: 1em;
+    width: 1em;
+    margin: 0 0.05em;
+    vertical-align: -0.125em;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Round-circle containers (board headers, button icons, food buttons, breathe orb)
+   already constrain the box — let the emoji fill the parent comfortably without
+   extra margin. */
+.board-emoji img.emoji,
+.btn-ico img.emoji,
+.meal-ico img.emoji,
+.mh-ico img.emoji,
+.breathe-cta-ico img.emoji,
+.tab-ico img.emoji,
+.need-ico img.emoji,
+.breathe-orb-cat img.emoji,
+.lm-ring img.emoji,
+.pet-emoji img.emoji {
+    margin: 0;
+    vertical-align: middle;
+}
+
+/* Slightly tighter sizing where the parent box is a flex centre so emoji sits
+   on the visual midline rather than the typographic baseline. */
+.board-emoji, .btn-ico, .meal-ico, .tab-ico, .breathe-cta-ico,
+.mh-ico, .breathe-orb-cat, .pet-emoji {
+    line-height: 1;
+}
+
+/* The mood chip and status pill print "{emoji} {label}". Reduce the trailing
+   margin so the gap between emoji and text matches what system emoji looked
+   like. */
+.mood-chip img.emoji,
+.status-pill img.emoji,
+.hero-pill img.emoji {
+    margin: 0 0.15em 0 0;
+    vertical-align: -0.1em;
+}
+
+/* ============================== Accessibility ============================== */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

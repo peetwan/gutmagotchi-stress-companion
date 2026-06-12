@@ -1,0 +1,16 @@
+# app.yaml — ไฟล์ config หลักของ Arduino App
+# Arduino App Lab อ่านไฟล์นี้เพื่อรู้ว่า app ชื่ออะไร, ใช้อะไรบ้าง
+
+# ชื่อ app ที่จะแสดงในรายการใน App Lab
+name: Stress_Detector
+
+# ไอคอน (emoji หรือ string สั้น)
+icon: 😀
+
+# ports ที่ app นี้เปิดให้เข้าใช้ผ่าน network
+# ตัวอย่าง: [80, 443] — ของเราใช้ 8080 สำหรับ dashboard
+# (รัน dashboard เป็น background process แทน ไม่ผ่าน App Lab port)
+ports: []
+
+# bricks (libraries built-in ที่ Arduino จัดให้) — โปรเจกต์นี้ไม่ใช้
+bricks: []

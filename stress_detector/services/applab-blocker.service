@@ -1,0 +1,13 @@
+[Unit]
+Description=App Lab Dev Container Blocker - prevent Bridge conflict with stress_ble
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/applab-blocker.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

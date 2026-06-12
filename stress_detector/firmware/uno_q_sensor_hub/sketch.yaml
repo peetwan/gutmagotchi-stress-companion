@@ -1,0 +1,27 @@
+# sketch.yaml — Profile + library dependencies ของ MCU sketch
+# Arduino IDE / App Lab อ่านเพื่อรู้ว่า sketch นี้ต้องการ library อะไร
+
+profiles:
+  default:
+    fqbn:
+    platforms:
+      # ใช้ platform Zephyr ของ Arduino (UNO Q ใช้ STM32U585 + Zephyr RTOS)
+      - platform: arduino:zephyr
+    libraries:
+      # Library พื้นฐาน
+      - dependency: ArduinoGraphics (1.1.5)
+      # Sensor library ของ Arduino สำหรับ HS300x (เซ็นเซอร์อุณหภูมิ+ความชื้น)
+      - dependency: Arduino_HS300x (1.0.0)
+      # บารอมิเตอร์ LPS22HB
+      - dependency: Arduino_LPS22HB (1.0.2)
+      # IMU LSM6DSOX (accelerometer + gyro 6 axis)
+      - dependency: Arduino_LSM6DSOX (1.1.2)
+      # เซ็นเซอร์สี + ambient light
+      - dependency: Arduino_LTR381RGB (1.0.1)
+      # ไลบรารีหลักสำหรับ Modulino — รวม Distance, Movement, Thermo, Buttons, Pixels, Buzzer
+      - Arduino_Modulino (0.8.0)
+      # Driver สำหรับ ToF sensor VL53L4CD/ED (ใช้ใน Modulino Distance)
+      - dependency: STM32duino VL53L4CD (1.0.5)
+      - dependency: STM32duino VL53L4ED (1.0.1)
+
+default_profile: default

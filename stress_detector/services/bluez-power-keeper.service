@@ -1,0 +1,13 @@
+[Unit]
+Description=BlueZ Power Keeper - ensure adapter stays Powered=yes
+After=bluetooth.service
+Wants=bluetooth.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/bluez-power-keeper.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

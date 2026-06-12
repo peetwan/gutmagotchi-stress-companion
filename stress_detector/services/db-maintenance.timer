@@ -1,0 +1,12 @@
+[Unit]
+Description=Run Stress_Detector DB maintenance at 03:00 daily
+Requires=db-maintenance.service
+
+[Timer]
+# 03:00 every day, local time. Persistent=true catches up if the board was off.
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

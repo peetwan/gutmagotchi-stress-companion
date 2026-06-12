@@ -1,0 +1,36 @@
+# Secrets — never commit (note: bare .env AND variants)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-*.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime state / data / sockets
+pet_state.json
+chat_state.json
+*.sock
+*.db
+*.sqlite*
+*.log
+
+# Third-party visual assets (not redistributed — supply your own)
+dashboard/public/assets/
+
+# OS / editor / agent
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json
+.agents/
